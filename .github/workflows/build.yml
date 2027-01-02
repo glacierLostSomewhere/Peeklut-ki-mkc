@@ -1,0 +1,25 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: theos
+        run: |
+          brew install ldid xz
+          git clone --depth 1 --recursive https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+      - name: build
+        run: |
+          make clean || true
+          make FINALPACKAGE=1
+      - name: collect
+        run: |
+          mkdir -p out
+          find .theos -name '*.dylib' -exec cp {} out/ \;
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: out/
